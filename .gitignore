@@ -1,0 +1,8 @@
+FRONTEND-copy/.venv/
+FRONTEND-copy/.venv_local/
+FRONTEND-copy/__pycache__/
+FRONTEND-copy/.env
+FRONTEND-copy/dataset/
+FRONTEND-copy/models/
+FRONTEND-copy/artifacts/
+FRONTEND-copy/exports/

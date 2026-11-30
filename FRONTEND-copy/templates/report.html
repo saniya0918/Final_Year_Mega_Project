@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set short_report_id = 'RPT-' ~ (test.testId[:6] | upper) %}
+{% set short_patient_id = 'USR-' ~ (user.userId[:6] | upper) %}
+<!-- Updated: Report layout -->
+<section class="report-shell" role="document" aria-label="CardioClue medical report">
+  <header class="report-header" role="banner">
+    <div class="report-brandmark">
+      <span class="logo-icon report-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="logo-ai-chip">AI</span>
+      </span>
+      <div>
+        <p class="eyebrow text-muted mb-1">CardioClue Intelligence</p>
+        <h1 class="report-title mb-0">Comprehensive Risk Report</h1>
+      </div>
+    </div>
+    <div class="report-meta-grid" role="group" aria-label="Report summary">
+      <div>
+        <span class="label">Report Date</span>
+        <span class="value">{{ report_time_display }}</span>
+      </div>
+      <div>
+        <span class="label">Report ID</span>
+        <span class="value text-monospace">{{ short_report_id }}</span>
+      </div>
+      <div>
+        <span class="label">Patient ID</span>
+        <span class="value text-monospace">{{ short_patient_id }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="report-body">
+    <article class="report-panel" aria-labelledby="patient-overview">
+      <div class="panel-heading">
+        <h2 id="patient-overview">Patient Overview</h2>
+        <span class="risk-chip {% if test.riskResult=='High' %}risk-high{% elif test.riskResult=='Medium' %}risk-medium{% else %}risk-low{% endif %}" aria-label="Risk category">{{ test.riskResult }}</span>
+      </div>
+      <dl class="report-identifiers">
+        <div>
+          <dt>Patient</dt>
+          <dd>{{ user.name }}</dd>
+        </div>
+        <div>
+          <dt>Demographics</dt>
+          <dd>{{ user.gender or '-' }}, {{ user.age or '-' }} yrs</dd>
+        </div>
+      </dl>
+      <section aria-labelledby="responses-heading">
+        <h3 id="responses-heading" class="section-subtitle">Submitted Responses</h3>
+        <div class="report-summary-grid" role="list">
+          {% for k, v in test.responses.items() %}
+          <div class="report-summary-item" role="listitem">
+            <span class="summary-label">{{ k }}</span>
+            <span class="summary-value">{{ v }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </article>
+
+    <article class="report-panel" aria-labelledby="risk-heading">
+      <h2 id="risk-heading">AI Risk Analysis</h2>
+      <p class="text-muted small mb-3">Machine learning prediction with percentage-based risk scoring.</p>
+
+      <div class="report-gauge-card" role="img" aria-label="Risk gauge visualization">
+        <canvas id="gaugeCanvas" aria-hidden="true" height="180"></canvas>
+        {% if test.riskScore is defined %}
+        <div class="gauge-meta">
+          <span>Risk Score</span>
+          <strong>{{ "%.1f"|format(test.riskScore) }}%</strong>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if test.mlProbabilities %}
+      <section aria-label="Probability distribution">
+        <h3 class="section-subtitle">Probability Distribution</h3>
+        <div class="probability-list">
+          {% set low = "%.0f"|format(test.mlProbabilities.Low * 100) %}
+          {% set med = "%.0f"|format(test.mlProbabilities.Medium * 100) %}
+          {% set high = "%.0f"|format(test.mlProbabilities.High * 100) %}
+          <div class="probability-item">
+            <div class="probability-label">
+              <span>Low</span>
+              <span>{{ low }}%</span>
+            </div>
+            <div class="probability-bar" style="--bar-width: {{ low }}%;" role="progressbar" aria-valuenow="{{ low }}" aria-valuemin="0" aria-valuemax="100">
+              <span class="low"></span>
+            </div>
+          </div>
+          <div class="probability-item">
+            <div class="probability-label">
+              <span>Medium</span>
+              <span>{{ med }}%</span>
+            </div>
+            <div class="probability-bar" style="--bar-width: {{ med }}%;" role="progressbar" aria-valuenow="{{ med }}" aria-valuemin="0" aria-valuemax="100">
+              <span class="medium"></span>
+            </div>
+          </div>
+          <div class="probability-item">
+            <div class="probability-label">
+              <span>High</span>
+              <span>{{ high }}%</span>
+            </div>
+            <div class="probability-bar" style="--bar-width: {{ high }}%;" role="progressbar" aria-valuenow="{{ high }}" aria-valuemin="0" aria-valuemax="100">
+              <span class="high"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <div class="report-actions" role="group" aria-label="Report actions">
+        <a class="btn btn-report-primary" href="{{ url_for('download_report', testId=test.testId) }}">Download PDF</a>
+        <button class="btn btn-report-secondary" type="button" onclick="shareReportByEmail('{{ user.email or '' }}')">Share on Mail</button>
+        <a class="btn btn-report-secondary" href="{{ url_for('user_dashboard', userId=test.userId) }}">Back to Dashboard</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="report-print-footer" aria-hidden="true">
+    CardioClue - Page <span class="page-number"></span>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+const risk = '{{ test.riskResult }}';
+const predictedPercentage = {% if test.riskScore is defined %}{{ "%.0f"|format(test.riskScore) }}{% elif test.mlProbabilities and test.riskResult in test.mlProbabilities %}{{ "%.0f"|format(test.mlProbabilities[test.riskResult] * 100) }}{% elif test.mlConfidence %}{{ "%.0f"|format(test.mlConfidence * 100) }}{% else %}20{% endif %};
+const value = Math.max(1, Math.min(100, predictedPercentage));
+const remainder = 100 - value;
+function blendHex(startHex, endHex, ratio) {
+  const safeRatio = Math.max(0, Math.min(1, ratio));
+  const start = startHex.match(/\w\w/g).map((v) => parseInt(v, 16));
+  const end = endHex.match(/\w\w/g).map((v) => parseInt(v, 16));
+  const mixed = start.map((channel, index) => {
+    return Math.round(channel + (end[index] - channel) * safeRatio);
+  });
+  return `#${mixed.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+const progressColor = blendHex('16a34a', 'ef4444', value / 100);
+const trailColor = blendHex('dcfce7', 'fee2e2', value / 100);
+const ctx = document.getElementById('gaugeCanvas');
+new Chart(ctx, {
+  type: 'doughnut',
+  data: { datasets: [{ data: [value, remainder], backgroundColor: [progressColor, trailColor], borderWidth: 0 }] },
+  options: { rotation: -90, circumference: 180, cutout: '70%', plugins:{ legend:{display:false}, tooltip:{enabled:false} } }
+});
+
+// Confetti for Low risk
+if (risk === 'Low') {
+  setTimeout(() => {
+    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+  }, 300);
+}
+
+async function shareReportByEmail(defaultEmail) {
+  const email = window.prompt('Enter the email address to share this report with:', defaultEmail || '');
+  if (!email) return;
+  try {
+    const params = new URLSearchParams();
+    params.append('email', email);
+    const res = await fetch('{{ url_for("share_report", testId=test.testId) }}', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: params.toString()
+    });
+    const data = await res.json();
+    alert(data.message || 'Report shared.');
+  } catch (error) {
+    alert('Failed to share report by email.');
+  }
+}
+</script>
+{% endblock %}
+
+

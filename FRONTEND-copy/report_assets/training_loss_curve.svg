@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#f8fbff"/>
+<stop offset="100%" stop-color="#fff4f8"/>
+</linearGradient>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+<feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#1f3b63" flood-opacity="0.12"/>
+</filter>
+</defs>
+<rect width="100%" height="100%" fill="url(#bg)"/>
+<rect x="56" y="56" width="1088" height="648" rx="28" fill="#ffffff" filter="url(#shadow)"/>
+<text x="96" y="118" font-size="34" font-family="Segoe UI, Arial" font-weight="700" fill="#172554">Training and Validation Loss</text>
+<text x="96" y="152" font-size="18" font-family="Segoe UI, Arial" fill="#64748b">Epoch-wise loss trend from the final retraining run</text>
+<line x1="120" y1="170.0" x2="1060" y2="170.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102" y="175.0" text-anchor="end" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">0.0029</text>
+<line x1="120" y1="256.0" x2="1060" y2="256.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102" y="261.0" text-anchor="end" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">0.0024</text>
+<line x1="120" y1="342.0" x2="1060" y2="342.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102" y="347.0" text-anchor="end" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">0.0018</text>
+<line x1="120" y1="428.0" x2="1060" y2="428.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102" y="433.0" text-anchor="end" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">0.0012</text>
+<line x1="120" y1="514.0" x2="1060" y2="514.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102" y="519.0" text-anchor="end" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">0.0006</text>
+<line x1="120" y1="600.0" x2="1060" y2="600.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102" y="605.0" text-anchor="end" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">0.0001</text>
+<line x1="120.0" y1="170" x2="120.0" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="120.0" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">1</text>
+<line x1="178.8" y1="170" x2="178.8" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="178.8" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">2</text>
+<line x1="237.5" y1="170" x2="237.5" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="237.5" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">3</text>
+<line x1="296.2" y1="170" x2="296.2" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="296.2" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">4</text>
+<line x1="355.0" y1="170" x2="355.0" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="355.0" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">5</text>
+<line x1="413.8" y1="170" x2="413.8" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="413.8" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">6</text>
+<line x1="472.5" y1="170" x2="472.5" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="472.5" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">7</text>
+<line x1="531.2" y1="170" x2="531.2" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="531.2" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">8</text>
+<line x1="590.0" y1="170" x2="590.0" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="590.0" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">9</text>
+<line x1="648.8" y1="170" x2="648.8" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="648.8" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">10</text>
+<line x1="707.5" y1="170" x2="707.5" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="707.5" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">11</text>
+<line x1="766.2" y1="170" x2="766.2" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="766.2" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">12</text>
+<line x1="825.0" y1="170" x2="825.0" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="825.0" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">13</text>
+<line x1="883.8" y1="170" x2="883.8" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="883.8" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">14</text>
+<line x1="942.5" y1="170" x2="942.5" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="942.5" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">15</text>
+<line x1="1001.2" y1="170" x2="1001.2" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="1001.2" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">16</text>
+<line x1="1060.0" y1="170" x2="1060.0" y2="600" stroke="#f1f5f9" stroke-width="1"/>
+<text x="1060.0" y="628" text-anchor="middle" font-size="14" font-family="Segoe UI, Arial" fill="#64748b">17</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="4" points="120.0,190.9 178.8,415.3 237.5,460.1 296.2,479.9 355.0,493.2 413.8,506.6 472.5,512.3 531.2,515.8 590.0,516.4 648.8,523.2 707.5,524.0 766.2,526.4 825.0,527.7 883.8,528.2 942.5,529.4 1001.2,529.9 1060.0,530.4"/>
+<polyline fill="none" stroke="#ec4899" stroke-width="4" points="120.0,502.0 178.8,563.1 237.5,569.2 296.2,568.6 355.0,574.8 413.8,595.1 472.5,598.2 531.2,596.0 590.0,591.8 648.8,598.1 707.5,598.9 766.2,597.5 825.0,598.6 883.8,598.3 942.5,598.0 1001.2,597.7 1060.0,595.7"/>
+<circle cx="120.0" cy="190.9" r="4.5" fill="#2563eb"/>
+<circle cx="178.8" cy="415.3" r="4.5" fill="#2563eb"/>
+<circle cx="237.5" cy="460.1" r="4.5" fill="#2563eb"/>
+<circle cx="296.2" cy="479.9" r="4.5" fill="#2563eb"/>
+<circle cx="355.0" cy="493.2" r="4.5" fill="#2563eb"/>
+<circle cx="413.8" cy="506.6" r="4.5" fill="#2563eb"/>
+<circle cx="472.5" cy="512.3" r="4.5" fill="#2563eb"/>
+<circle cx="531.2" cy="515.8" r="4.5" fill="#2563eb"/>
+<circle cx="590.0" cy="516.4" r="4.5" fill="#2563eb"/>
+<circle cx="648.8" cy="523.2" r="4.5" fill="#2563eb"/>
+<circle cx="707.5" cy="524.0" r="4.5" fill="#2563eb"/>
+<circle cx="766.2" cy="526.4" r="4.5" fill="#2563eb"/>
+<circle cx="825.0" cy="527.7" r="4.5" fill="#2563eb"/>
+<circle cx="883.8" cy="528.2" r="4.5" fill="#2563eb"/>
+<circle cx="942.5" cy="529.4" r="4.5" fill="#2563eb"/>
+<circle cx="1001.2" cy="529.9" r="4.5" fill="#2563eb"/>
+<circle cx="1060.0" cy="530.4" r="4.5" fill="#2563eb"/>
+<circle cx="120.0" cy="502.0" r="4.5" fill="#ec4899"/>
+<circle cx="178.8" cy="563.1" r="4.5" fill="#ec4899"/>
+<circle cx="237.5" cy="569.2" r="4.5" fill="#ec4899"/>
+<circle cx="296.2" cy="568.6" r="4.5" fill="#ec4899"/>
+<circle cx="355.0" cy="574.8" r="4.5" fill="#ec4899"/>
+<circle cx="413.8" cy="595.1" r="4.5" fill="#ec4899"/>
+<circle cx="472.5" cy="598.2" r="4.5" fill="#ec4899"/>
+<circle cx="531.2" cy="596.0" r="4.5" fill="#ec4899"/>
+<circle cx="590.0" cy="591.8" r="4.5" fill="#ec4899"/>
+<circle cx="648.8" cy="598.1" r="4.5" fill="#ec4899"/>
+<circle cx="707.5" cy="598.9" r="4.5" fill="#ec4899"/>
+<circle cx="766.2" cy="597.5" r="4.5" fill="#ec4899"/>
+<circle cx="825.0" cy="598.6" r="4.5" fill="#ec4899"/>
+<circle cx="883.8" cy="598.3" r="4.5" fill="#ec4899"/>
+<circle cx="942.5" cy="598.0" r="4.5" fill="#ec4899"/>
+<circle cx="1001.2" cy="597.7" r="4.5" fill="#ec4899"/>
+<circle cx="1060.0" cy="595.7" r="4.5" fill="#ec4899"/>
+<text x="590.0" y="664" text-anchor="middle" font-size="18" font-family="Segoe UI, Arial" fill="#475569">Epochs</text>
+<text x="40" y="385.0" transform="rotate(-90, 40, 385.0)" text-anchor="middle" font-size="18" font-family="Segoe UI, Arial" fill="#475569">Loss</text>
+<rect x="820" y="94" width="16" height="16" rx="4" fill="#2563eb"/>
+<text x="846" y="108" font-size="16" font-family="Segoe UI, Arial" fill="#334155">Training loss</text>
+<rect x="962" y="94" width="16" height="16" rx="4" fill="#ec4899"/>
+<text x="988" y="108" font-size="16" font-family="Segoe UI, Arial" fill="#334155">Validation loss</text>
+</svg>

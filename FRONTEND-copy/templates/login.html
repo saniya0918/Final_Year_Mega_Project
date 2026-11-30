@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  .login-card {
+    min-height: 100%;
+    border: 0;
+  }
+  .login-card .card-body {
+    min-height: 100%;
+  }
+  .login-panel {
+    background: linear-gradient(180deg, rgba(13, 110, 253, 0.06), rgba(13, 110, 253, 0.02));
+    border: 1px solid rgba(13, 110, 253, 0.12);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+  }
+  .login-form {
+    flex: 1;
+  }
+  .login-form .form-fields {
+    display: grid;
+    gap: 1rem;
+  }
+  .user-form-copy {
+    background: #fff;
+    border-radius: 1rem;
+    border: 1px solid rgba(13, 110, 253, 0.1);
+    padding: 1rem 1.1rem;
+  }
+  @media (max-width: 991.98px) {
+    .login-card {
+      min-height: auto;
+    }
+  }
+</style>
+<div class="container-fluid h-100">
+  <div class="row h-100 g-4">
+    
+    <!-- Left Section (2x2 cards) -->
+    <div class="col-lg-7 d-flex flex-column h-100">
+      <div class="row row-cols-2 g-4 h-100">
+        <div class="col d-flex">
+          <div class="card shadow-sm flex-fill p-3">
+            <h4 class="text-primary mb-2">News</h4>
+            <div class="ratio ratio-16x9 mb-3">
+              <iframe class="w-100 rounded" style="aspect-ratio: 16/9; border: none;" src="https://www.youtube-nocookie.com/embed/RoDhoOI44Gg?rel=0&modestbranding=1" title="News video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <a class="small" href="https://www.youtube.com/watch?v=RoDhoOI44Gg" target="_blank" rel="noopener noreferrer">Video not loading? Open on YouTube</a>
+            <p class="text-muted small mb-0">
+              Track the latest research on respiratory health along with curated
+              articles from global journals in one quick glance.
+            </p>
+          </div>
+        </div>
+        <div class="col d-flex">
+          <div class="card shadow-sm flex-fill p-3">
+            <h4 class="text-primary mb-2">Doctors Tips</h4>
+            <div class="ratio ratio-16x9 mb-3">
+              <iframe class="w-100 rounded" style="aspect-ratio: 16/9; border: none;" src="https://www.youtube-nocookie.com/embed/ANcIjheA4Fg?rel=0&modestbranding=1" title="Doctors tips video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <a class="small" href="https://www.youtube.com/watch?v=ANcIjheA4Fg" target="_blank" rel="noopener noreferrer">Video not loading? Open on YouTube</a>
+            <p class="text-muted small mb-0">
+              Daily bite-sized wellness nudges written by pulmonologists to help
+              you stay consistent with your care plan.
+            </p>
+          </div>
+        </div>
+        <div class="col d-flex">
+          <div class="card shadow-sm flex-fill p-3">
+            <h4 class="text-primary mb-2">User Stories</h4>
+            <div class="ratio ratio-16x9 mb-3">
+              <iframe class="w-100 rounded" style="aspect-ratio: 16/9; border: none;" src="https://www.youtube-nocookie.com/embed/A6b1l336X5o?rel=0&modestbranding=1" title="User stories video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <a class="small" href="https://www.youtube.com/watch?v=A6b1l336X5o" target="_blank" rel="noopener noreferrer">Video not loading? Open on YouTube</a>
+            <p class="text-muted small mb-0">
+              Real recovery journeys and practical hacks shared by our community
+              members to keep you motivated.
+            </p>
+          </div>
+        </div>
+        <div class="col d-flex">
+          <div class="card shadow-sm flex-fill p-3">
+            <h4 class="text-primary mb-2">Health Insights</h4>
+            <div class="ratio ratio-16x9 mb-3">
+              <iframe class="w-100 rounded" style="aspect-ratio: 16/9; border: none;" src="https://www.youtube-nocookie.com/embed/jWWepcGURSA?rel=0&modestbranding=1" title="Health insights video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <a class="small" href="https://www.youtube.com/watch?v=jWWepcGURSA" target="_blank" rel="noopener noreferrer">Video not loading? Open on YouTube</a>
+            <p class="text-muted small mb-0">
+              Personalized insight cards generated from your recent reports so
+              you can spot patterns early.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Right Section (Login Page full height) -->
+    <div class="col-lg-5 d-flex h-100">
+      <div class="card shadow-sm flex-fill login-card">
+        <div class="card-body w-100 p-4 p-md-5 d-flex flex-column h-100">
+          <div class="text-center">
+            <h3 id="formTitle" class="card-title mb-3 fw-bold">Choose a login</h3>
+            <p id="formSubtitle" class="text-muted mb-4">
+              Select how you want to continue. Only one option is visible at a time.
+            </p>
+          </div>
+
+          <!-- Login type selector -->
+          <div class="d-flex justify-content-center gap-3 mb-4">
+            <button type="button" id="userBtn" class="btn btn-outline-primary px-4" onclick="selectLogin('user')">
+              User Login
+            </button>
+            <button type="button" id="adminBtn" class="btn btn-outline-warning px-4" onclick="selectLogin('admin')">
+              Admin Login
+            </button>
+          </div>
+
+          <!-- User Form -->
+          <form method="post" id="userForm" class="login-form d-flex flex-column gap-4 d-none">
+            <div class="login-panel d-flex flex-column gap-4 flex-grow-1 justify-content-between">
+              <div class="user-form-copy">
+                <h5 class="fw-semibold mb-2">Quick user access</h5>
+                <p class="text-muted mb-0">
+                  Sign in with your name and email address to receive your OTP and continue to your dashboard.
+                </p>
+              </div>
+              <div class="form-fields">
+                <div>
+                  <label class="form-label">Name</label>
+                  <input type="text" class="form-control" name="name" required>
+                </div>
+                <div>
+                  <label class="form-label">Email address</label>
+                  <input type="email" class="form-control" name="email" required
+                         placeholder="Enter your email address" autocomplete="email">
+                </div>
+              </div>
+              <div class="d-grid mt-auto">
+                <button class="btn btn-primary btn-lg">Get OTP</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Admin Form -->
+          <form method="post" id="adminForm" class="login-form d-flex flex-column gap-4 d-none">
+            <div class="login-panel d-flex flex-column gap-4 flex-grow-1 justify-content-between">
+              <div class="form-fields">
+                <div>
+                  <label class="form-label">Admin Name</label>
+                  <input type="text" class="form-control" name="admin_name" placeholder="Enter admin name" required>
+                </div>
+                <div>
+                  <label class="form-label">Admin Phone</label>
+                  <input type="tel" class="form-control" name="admin_phone" placeholder="Enter admin phone"
+                         minlength="10" maxlength="10" pattern="[0-9]{10}" inputmode="numeric"
+                         title="Enter exactly 10 digits (0-9), no spaces or country code"
+                         oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required>
+                </div>
+              </div>
+              <div class="d-grid mt-auto">
+                <button class="btn btn-warning btn-lg">Admin Login</button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectLogin(type) {
+  const userForm = document.getElementById('userForm');
+  const adminForm = document.getElementById('adminForm');
+  const formTitle = document.getElementById('formTitle');
+  const formSubtitle = document.getElementById('formSubtitle');
+  const userBtn = document.getElementById('userBtn');
+  const adminBtn = document.getElementById('adminBtn');
+
+  if (type === 'user') {
+    userForm.classList.remove('d-none');
+    userForm.classList.add('d-flex');
+    adminForm.classList.add('d-none');
+    adminForm.classList.remove('d-flex');
+    formTitle.innerText = "User Login";
+    formSubtitle.innerText = "Enter your name and email address to receive an OTP.";
+    userBtn.classList.add('btn-primary', 'text-white');
+    userBtn.classList.remove('btn-outline-primary');
+    adminBtn.classList.add('btn-outline-warning');
+    adminBtn.classList.remove('btn-warning', 'text-dark');
+  } else if (type === 'admin') {
+    adminForm.classList.remove('d-none');
+    adminForm.classList.add('d-flex');
+    userForm.classList.add('d-none');
+    userForm.classList.remove('d-flex');
+    formTitle.innerText = "Admin Login";
+    formSubtitle.innerText = "Enter your admin credentials to continue.";
+    adminBtn.classList.add('btn-warning', 'text-dark');
+    adminBtn.classList.remove('btn-outline-warning');
+    userBtn.classList.add('btn-outline-primary');
+    userBtn.classList.remove('btn-primary', 'text-white');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  selectLogin('user');
+});
+</script>
+{% endblock %}

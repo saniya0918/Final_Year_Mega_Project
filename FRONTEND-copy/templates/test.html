@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-md-10">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="card-title mb-0">Questionnaire</h5>
+          <div class="small text-muted"><span id="qIndex">0</span>/<span id="qTotal">0</span></div>
+        </div>
+        <div class="progress mb-3">
+          <div id="qProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+        </div>
+        <div class="border rounded p-3 mb-3 bg-light-subtle">
+          <div class="d-flex flex-column flex-md-row align-items-md-end gap-2">
+            <div class="flex-grow-1">
+              <div class="form-label mb-1">NodeMCU Sensor Status</div>
+              <div class="small text-muted">
+                The website will automatically fetch SpO2, heart rate, and ECG values from your saved NodeMCU device.
+              </div>
+            </div>
+            <button type="button" id="fetchSensorBtn" class="btn btn-outline-primary">Refresh Sensor Values</button>
+          </div>
+          <div id="sensorStatus" class="small text-muted mt-2">
+            {% if sensor_device_url %}
+            Auto-fetch is ready for the saved NodeMCU device.
+            {% else %}
+            Sensor device URL is not configured yet. Save your NodeMCU URL in the project settings first.
+            {% endif %}
+          </div>
+        </div>
+        <p class="text-muted">Answer questions one by one. Use Next to proceed.</p>
+        <form id="qForm" method="post">
+          <div id="qContainer"></div>
+          <div id="qWarning" class="small text-danger mt-2"></div>
+          <div id="hiddenInputs"></div>
+          <div class="d-flex justify-content-between mt-3">
+            <button type="button" id="prevBtn" class="btn btn-outline-secondary" disabled>Previous</button>
+            <button type="button" id="nextBtn" class="btn btn-primary">Start Test</button>
+            <button type="submit" id="submitBtn" class="btn btn-success d-none">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const questions = [
+  {name:'smoker', label:'Do you smoke?', type:'select', options:['Yes','No','Occasionally']},
+  {name:'activity', label:'What is your activity level?', type:'select', options:['Sedentary','Light','Moderate','Active']},
+  {name:'diet', label:'Tell us about your diet?', type:'select', options:['Unhealthy','Average','Healthy']},
+  {name:'alcohol', label:'Do you consume alcohol?', type:'select', options:['Never','Occasionally','Regularly','Daily']},
+  {name:'sleep', label:'How much hours do you sleep?', type:'number', step:'0.1'},
+  {name:'family', label:'Is your family have heart related problem?', type:'select', options:['Yes','No','Don\'t know']},
+  {name:'highbp', label:'Do you have high BP problem?', type:'select', options:['Yes','No']},
+  {name:'diabetes', label:'Do you have diabetes?', type:'select', options:['Yes','No']},
+  {name:'heartdisease', label:'Do you have any other heart related problem?', type:'select', options:['Yes','No']},
+  {name:'stress', label:'What is your stress level?', type:'select', options:['Low','Moderate','High']},
+  {name:'weight', label:'What\'s your weight in kg?', type:'number', step:'0.1', min:'1', max:'250'},
+  {name:'height', label:'What\'s your height in cm?', type:'number', step:'0.1', min:'1', max:'250'},
+  {name:'bmi', label:'BMI (calculated from your height and weight)', type:'number', step:'0.01', readonly:true},
+  {name:'oxygen', label:'What is your oxygen level?', type:'number', step:'0.1', min:'50', max:'100'},
+  {name:'heartrate', label:'What is your heart rate?', type:'number', min:'30', max:'220'},
+  {name:'ecg', label:'Enter your ECG reading or report summary', type:'textarea'}
+];
+
+let idx = -1;
+const container = document.getElementById('qContainer');
+const hiddenInputs = document.getElementById('hiddenInputs');
+const answers = {};
+const nextBtn = document.getElementById('nextBtn');
+const prevBtn = document.getElementById('prevBtn');
+const submitBtn = document.getElementById('submitBtn');
+const qIndex = document.getElementById('qIndex');
+const qTotal = document.getElementById('qTotal');
+const qProgress = document.getElementById('qProgress');
+const qWarning = document.getElementById('qWarning');
+const fetchSensorBtn = document.getElementById('fetchSensorBtn');
+const sensorStatus = document.getElementById('sensorStatus');
+const configuredDeviceUrl = {{ (sensor_device_url or '')|tojson }};
+let sensorFetched = false;
+let sensorFetchInProgress = false;
+
+qTotal.textContent = questions.length;
+
+function updateProgress() {
+  const shownIndex = idx < 0 ? 0 : idx + 1;
+  qIndex.textContent = shownIndex;
+  const pct = idx < 0 ? 0 : Math.round((shownIndex) / questions.length * 100);
+  qProgress.style.width = pct + '%';
+}
+
+function focusFirstInput() {
+  const el = container.querySelector('input, select, textarea');
+  if (el) el.focus();
+}
+
+function render() {
+  container.innerHTML = '';
+  qWarning.textContent = '';
+  if (idx === -1) {
+    nextBtn.textContent = 'Start Test';
+    container.innerHTML = `<div class="p-4 gradient-pink rounded text-muted">Click Start Test to begin.</div>`;
+    prevBtn.disabled = true;
+    submitBtn.classList.add('d-none');
+    updateProgress();
+    return;
+  }
+  const q = questions[idx];
+  let inputHTML = '';
+  if (q.type === 'select') {
+    inputHTML = `<div class=\"btn-group-vertical w-100\" role=\"group\" aria-label=\"${q.label}\">` +
+      q.options.map(o=>{
+        const id = `${q.name}_${o.replace(/\s+/g, '_')}`;
+        const checked = answers[q.name] === o ? 'checked' : '';
+        return `<input type=\"radio\" class=\"btn-check\" name=\"${q.name}\" id=\"${id}\" value=\"${o}\" ${checked}>
+        <label class=\"btn btn-outline-primary mb-2\" for=\"${id}\">${o}</label>`;
+      }).join('') + `</div>`;
+  } else if (q.type === 'textarea') {
+    const val = answers[q.name] || '';
+    inputHTML = `<textarea class=\"form-control\" name=\"${q.name}\" rows=\"3\">${val}</textarea>`;
+  } else {
+    const attrs = ['type','min','max','step'].map(a=> q[a]? `${a}="${q[a]}"` : '').join(' ');
+    const val = answers[q.name] != null ? `value=\"${answers[q.name]}\"` : '';
+    const readonly = q.readonly ? 'readonly' : '';
+    inputHTML = `<input class=\"form-control\" name=\"${q.name}\" ${attrs} ${val} ${readonly} required>`;
+  }
+  container.innerHTML = `
+    <div class="flip-box p-3 gradient-indigo">
+      <label class="form-label">${q.label}</label>
+      ${inputHTML}
+    </div>`;
+  if (q.name === 'oxygen' || q.name === 'heartrate' || q.name === 'ecg') {
+    container.insertAdjacentHTML('beforeend', `
+      <div class="small text-muted mt-2">
+        These values can be auto-filled from your NodeMCU sensor dashboard.
+      </div>
+    `);
+  }
+  prevBtn.disabled = idx===0;
+  if (idx === questions.length-1) {
+    nextBtn.classList.add('d-none');
+    submitBtn.classList.remove('d-none');
+  } else {
+    nextBtn.classList.remove('d-none');
+    submitBtn.classList.add('d-none');
+    nextBtn.textContent = 'Next';
+  }
+  updateProgress();
+  setTimeout(()=>{
+    focusFirstInput();
+    attachAnswerGuards();
+    maybeAutoFetchSensorValues();
+  }, 0);
+}
+
+function isCurrentAnswered(){
+  if (idx < 0) return true;
+  const q = questions[idx];
+  if (q.type === 'select') {
+    return !!container.querySelector(`input[name="${q.name}"]:checked`);
+  }
+  if (q.type === 'textarea') {
+    return true; // optional
+  }
+  const input = container.querySelector(`input[name="${q.name}"]`);
+  if (!input) return false;
+  if (q.readonly) return input.value !== '' && input.value != null;
+  return input.value !== '' && input.value != null && !getValidationMessage(q, input.value);
+}
+
+function attachAnswerGuards(){
+  nextBtn.disabled = !(idx === -1 || isCurrentAnswered());
+  container.querySelectorAll('input, select, textarea, label').forEach(el=>{
+    el.addEventListener('input', ()=>{ saveCurrentAnswer(); nextBtn.disabled = !isCurrentAnswered(); });
+    el.addEventListener('change', ()=>{ saveCurrentAnswer(); nextBtn.disabled = !isCurrentAnswered(); });
+    if (el.tagName === 'LABEL') {
+      el.addEventListener('click', ()=>{ setTimeout(()=>{ saveCurrentAnswer(); nextBtn.disabled = !isCurrentAnswered(); }, 0); });
+    }
+  });
+}
+
+function getValidationMessage(q, value) {
+  if (value === '' || value == null) return '';
+  const numValue = parseFloat(value);
+  if ((q.name === 'height' || q.name === 'weight') && numValue > 250) {
+    return `${q.label} cannot be more than 250.`;
+  }
+  if (q.max && numValue > parseFloat(q.max)) {
+    return `${q.label} cannot be more than ${q.max}.`;
+  }
+  if (q.min && numValue < parseFloat(q.min)) {
+    return `${q.label} cannot be less than ${q.min}.`;
+  }
+  return '';
+}
+
+function saveCurrentAnswer(){
+  if (idx < 0) return;
+  const q = questions[idx];
+  let value = '';
+  if (q.type === 'select') {
+    const checked = container.querySelector(`input[name=\"${q.name}\"]:checked`);
+    value = checked ? checked.value : '';
+  } else if (q.type === 'textarea') {
+    const el = container.querySelector(`textarea[name=\"${q.name}\"]`);
+    value = el ? el.value : '';
+  } else {
+    const el = container.querySelector(`input[name=\"${q.name}\"]`);
+    value = el ? el.value : '';
+  }
+  const warning = q.type === 'select' || q.type === 'textarea' ? '' : getValidationMessage(q, value);
+  qWarning.textContent = warning;
+  if (value !== '') {
+    answers[q.name] = value;
+  }
+  updateDerivedAnswers();
+  syncHiddenInputs();
+}
+
+function updateDerivedAnswers(){
+  const weight = parseFloat(answers.weight || '');
+  const height = parseFloat(answers.height || '');
+  if (weight > 0 && height > 0) {
+    const heightInMeters = height / 100;
+    const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(2);
+    answers.bmi = bmi;
+    const bmiInput = container.querySelector('input[name="bmi"]');
+    if (bmiInput) bmiInput.value = bmi;
+  }
+}
+
+function syncHiddenInputs(){
+  hiddenInputs.innerHTML = Object.keys(answers).map(k=>{
+    const v = answers[k];
+    return `<input type=\"hidden\" name=\"${k}\" value=\"${v}\">`;
+  }).join('');
+}
+
+function setSensorStatus(message, tone='muted') {
+  sensorStatus.className = `small mt-2 text-${tone}`;
+  sensorStatus.textContent = message;
+}
+
+function applySensorValues(data) {
+  answers.oxygen = data.oxygen != null ? String(data.oxygen) : '';
+  answers.heartrate = data.heartRate != null ? String(data.heartRate) : '';
+  answers.ecg = data.ecg || '';
+  sensorFetched = true;
+  syncHiddenInputs();
+
+  const oxygenInput = container.querySelector('input[name="oxygen"]');
+  if (oxygenInput) oxygenInput.value = answers.oxygen;
+  const hrInput = container.querySelector('input[name="heartrate"]');
+  if (hrInput) hrInput.value = answers.heartrate;
+  const ecgInput = container.querySelector('textarea[name="ecg"]');
+  if (ecgInput) ecgInput.value = answers.ecg;
+
+  nextBtn.disabled = !isCurrentAnswered();
+  setSensorStatus(
+    `Sensor values loaded. SpO2: ${answers.oxygen}, Heart Rate: ${answers.heartrate}, ECG: ${answers.ecg}`,
+    'success'
+  );
+}
+
+async function fetchSensorValues() {
+  if (sensorFetchInProgress) return;
+  if (!configuredDeviceUrl) {
+    setSensorStatus('Sensor device URL is not configured in the project yet.', 'danger');
+    return;
+  }
+
+  sensorFetchInProgress = true;
+  fetchSensorBtn.disabled = true;
+  setSensorStatus('Connecting to NodeMCU and reading live sensor values...', 'primary');
+
+  try {
+    const response = await fetch('/sensor/live');
+    const raw = await response.text();
+    let payload;
+    try {
+      payload = JSON.parse(raw);
+    } catch (parseError) {
+      const snippet = raw.slice(0, 140).replace(/\s+/g, ' ').trim();
+      throw new Error(snippet ? `Server returned non-JSON response: ${snippet}` : 'Server returned an empty response.');
+    }
+    if (!response.ok || !payload.ok) {
+      throw new Error(payload.message || 'Failed to fetch sensor values.');
+    }
+    applySensorValues(payload.data);
+  } catch (error) {
+    setSensorStatus(error.message || 'Could not fetch values from NodeMCU.', 'danger');
+  } finally {
+    sensorFetchInProgress = false;
+    fetchSensorBtn.disabled = false;
+  }
+}
+
+function maybeAutoFetchSensorValues() {
+  if (idx >= 13 && idx <= 15 && !sensorFetched && !sensorFetchInProgress && configuredDeviceUrl) {
+    fetchSensorValues();
+  }
+}
+
+nextBtn.addEventListener('click', ()=>{ 
+  if (idx >= 0 && !isCurrentAnswered()) { 
+    qWarning.textContent = qWarning.textContent || 'Please enter a valid answer before continuing.';
+    nextBtn.disabled = true; 
+    return; 
+  }
+  saveCurrentAnswer();
+  updateDerivedAnswers();
+  idx++; 
+  if (idx >= questions.length) idx = questions.length - 1; 
+  render(); 
+});
+prevBtn.addEventListener('click', ()=>{ saveCurrentAnswer(); idx--; if (idx<-1) idx=-1; render(); });
+fetchSensorBtn.addEventListener('click', fetchSensorValues);
+
+document.addEventListener('keydown', (e)=>{
+  if (e.key === 'Enter' && !submitBtn.classList.contains('d-none')) return; // allow submit when ready
+  if (e.key === 'Enter') { 
+    e.preventDefault(); 
+    if (idx === -1 || isCurrentAnswered()) nextBtn.click();
+  }
+  if (e.key === 'ArrowRight') { nextBtn.click(); }
+  if (e.key === 'ArrowLeft') { prevBtn.click(); }
+});
+
+document.getElementById('qForm').addEventListener('submit', ()=>{ saveCurrentAnswer(); updateDerivedAnswers(); });
+
+render();
+</script>
+{% endblock %}
+
+
