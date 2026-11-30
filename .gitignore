@@ -6,3 +6,14 @@ FRONTEND-copy/dataset/
 FRONTEND-copy/models/
 FRONTEND-copy/artifacts/
 FRONTEND-copy/exports/
+# Python cache
+FRONTEND-copy/*.pyc
+FRONTEND-copy/**/__pycache__/
+
+# Environment files
+.env
+*.env
+
+# Virtual environments
+venv/
+.venv/
